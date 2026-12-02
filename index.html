@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM 3 in the browser</title>
+<meta name="description" content="Cut objects out of a picture with Meta's Segment Anything 3, running in your browser with WebGPU. Nothing is uploaded.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="dot" aria-hidden="true"></span>
+  <strong>SAM 3</strong>
+  <span class="where" id="health">Checking for WebGPU…</span>
+</header>
+
+<main>
+  <h1>Cut objects out of a picture</h1>
+  <p class="sub">Meta's Segment Anything 3 runs in this tab with WebGPU. Your picture stays on this device. The only download is the model, once, from Hugging Face.</p>
+
+  <div id="nogpu" class="notice" hidden>
+    <p><b>This browser has no WebGPU.</b> SAM 3 needs it to run at a usable speed. Use Chrome or Edge 113 or later on a computer, Chrome 121 or later on Android, Safari 26 or later, or Firefox 141 or later on Windows.</p>
+    <p>You can still run it on the processor. Expect a minute or more for each picture.</p>
+    <button id="useCpu" type="button">Use the processor anyway</button>
+  </div>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Choose a picture">
+    <b>Drop a picture here, click to choose one, or paste it</b>
+    <span>PNG, JPEG, WebP, GIF, AVIF</span>
+  </div>
+  <input id="pick" type="file" accept="image/*" hidden>
+
+  <div id="tools" hidden>
+    <form class="bar" id="findForm">
+      <input id="text" type="text" placeholder="mug, spoon" aria-label="What to find" autocomplete="off" enterkeyhint="search">
+      <button id="findBtn" class="primary" type="submit">Find</button>
+      <label class="score">Min score <input id="threshold" type="number" min="0" max="1" step="0.05" value="0.4"></label>
+    </form>
+    <div class="bar">
+      <button id="excludeBtn" type="button" aria-pressed="false" title="Clicks leave a spot out (or hold Shift)">Leave out</button>
+      <button id="nextBtn" type="button" disabled title="Keep this object and start another">New object</button>
+      <button id="undoBtn" type="button" disabled>Undo</button>
+      <button id="clearBtn" type="button" disabled>Clear</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div id="load" hidden>
+    <div class="label" id="loadLabel"></div>
+    <progress id="loadBar" max="1" value="0"></progress>
+  </div>
+
+  <div class="work" id="work" hidden>
+    <div id="stageWrap">
+      <div id="stage"><canvas id="canvas" aria-label="The picture"></canvas></div>
+      <div id="status" role="status"></div>
+    </div>
+    <aside>
+      <div class="panel"><h2>Objects</h2><div id="objects"><span class="none">None yet.</span></div></div>
+      <div class="panel" id="cut" hidden>
+        <h2>Cut-out</h2>
+        <img id="cutImg" alt="The objects with the background removed">
+        <div class="links"><a id="saveCut" download>Save PNG</a></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <p>Model: <a href="https://huggingface.co/facebook/sam3">SAM 3</a> by Meta, under the <a href="https://github.com/facebookresearch/sam3/blob/main/LICENSE">SAM License</a>. Text prompts use <a href="https://huggingface.co/ai-babai/sam3-text-onnx">ai-babai/sam3-text-onnx</a>; clicks and boxes use <a href="https://huggingface.co/onnx-community/sam3-tracker-ONNX">onnx-community/sam3-tracker-ONNX</a>. It runs on <a href="https://onnxruntime.ai/">ONNX Runtime Web</a>. Not an official Meta page. <a href="https://github.com/pierre-mike/sam3-web">Source</a></p>
+  </footer>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
